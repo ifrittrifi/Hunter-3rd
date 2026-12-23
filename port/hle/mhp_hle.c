@@ -76,6 +76,28 @@ static void CharGlyph(void) {             /* (font, code, image*) */
     psp_ret(0);
 }
 
+/* Minimal sceMpeg: movies parse, but hold no frames, so they end at once. */
+static uint32_t be32(uint32_t a) { return psp_read8(a) << 24 | psp_read8(a+1) << 16 | psp_read8(a+2) << 8 | psp_read8(a+3); }
+static void MpegMem(void)    { psp_ret(0x10000); }
+static void MpegRbMem(void)  { psp_ret(psp_arg(0) * (104 + 2048)); }
+static void MpegRbNew(void) {   /* (rb, packets, data, size, cb, cbArg) */
+    uint32_t r = psp_arg(0), n = psp_arg(1);
+    const uint32_t f[12] = { n, 0, 0, 0, 2048, psp_arg(2), psp_arg(4), psp_arg(5), psp_arg(2) + n * 2048, 0, 0, 0 };
+    for (int i = 0; i < 11; i++) psp_write32(r + i * 4, f[i]);
+    psp_ret(0);
+}
+static void MpegCreate(void) {  /* (mpeg*, data, size, rb, width, mode, ddrTop) */
+    psp_write32(psp_arg(0), psp_arg(1) + 0x30); psp_write32(psp_arg(3) + 40, psp_arg(0)); psp_ret(0);
+}
+static void MpegOffset(void) { psp_write32(psp_arg(2), be32(psp_arg(1) + 8)); psp_ret(0); }
+static void MpegSize(void)   { psp_write32(psp_arg(1), be32(psp_arg(0) + 12)); psp_ret(0); }
+static void MpegAvail(void)  { psp_ret(psp_read32(psp_arg(0))); }
+static void MpegPut(void)    { uint32_t n = psp_arg(1), a = psp_arg(2); psp_thread_sleep_usec(1000); psp_ret(n < a ? n : a); }
+static void MpegStream(void) { static uint32_t n; psp_ret(0x100 + ++n); }
+static void MpegNoData(void) { psp_thread_sleep_usec(3000); psp_ret(0x80618001u); }
+static void MpegEsBuf(void)  { psp_ret(1); }
+static void MpegAtracSize(void) { psp_write32(psp_arg(1), 2112); psp_write32(psp_arg(2), 8192); psp_ret(0); }
+
 void psp_mhp_register(void) {
     psp_mhp_thread_register();
 #include "mhp_reg.inc"

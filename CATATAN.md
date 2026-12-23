@@ -6,8 +6,11 @@ Repo harus PRIVATE. Jangan commit ISO, EBOOT, generated/, atau overlay.
 Logo, judul, Game Menu, pembuatan karakter (nama, model 3D), dialog konfirmasi.
 
 ## Berhenti di
-Layar hitam setelah "Begin game without saving? Yes": video PSMF pembuka
-permainan baru. sceMpeg masih stub. Gameplay belum tercapai.
+Video pembuka permainan baru sudah dilewati (sceMpeg minimal) dan overlay desa
+(`lobby_task`, `game_sub`) termuat. Desa tidak pernah tampil: `lobby_task`
+menjalankan pemeriksaan anti-pembajakan (scePauth + checksum). Bila gagal, game
+berputar di pesan "Memory Stick dicabut". Pemeriksaan ini sengaja TIDAK dilewati
+atau dipalsukan, jadi quest tidak tercapai.
 
 ## Perbaikan yang dipakai
 - psprecomp: vdiv = sub-opcode 7 (bukan 4).
@@ -20,14 +23,8 @@ permainan baru. sceMpeg masih stub. Gameplay belum tercapai.
 ## Sementara / belum benar
 - Kotak UI digambar gelap (workaround di render.c). Penyebab: alamat tekstur
   hampir nol; dugaan terkait baca pointer kosong di awal boot (ra 0x088FBD34).
-- Video, ATRAC (musik), jaringan: stub. Suara belum diuji.
+- Video (tanpa gambar), ATRAC (musik), jaringan: stub. Suara belum diuji.
 - Save: memilih Yes pada "Save this character?" tidak berlanjut.
-
-## Langkah berikut
-1. sceMpeg: minimal agar video dianggap selesai.
-2. Perbaiki save, lalu tekstur UI.
-3. Masuk desa dan quest (overlay baru akan muncul).
-4. Lapisan Switch dan build NRO.
 
 ## Cara build di PC
 Perlu Linux, gcc, cmake, python3 (Pillow untuk port/drive.py).
