@@ -100,6 +100,14 @@ void psp_unimplemented(uint32_t addr, const char *what) {
     psp_hle_dump_recent(stderr);
     exit(3);
 }
+/* MHP_AUDIO=1: append every PSP audio channel to audio_chN.raw (s16 stereo 44.1 kHz). */
+static void audio_dump(int ch, const int16_t *pcm, int frames, int voll, int volr) {
+    static FILE *f[9];
+    (void)voll; (void)volr;
+    if (ch < 0 || ch > 8) return;
+    if (!f[ch]) { char p[32]; snprintf(p, sizeof p, "audio_ch%d.raw", ch); f[ch] = fopen(p, "wb"); }
+    if (f[ch]) { fwrite(pcm, 4, (size_t)frames, f[ch]); fflush(f[ch]); }
+}
 static void unknown_call(uint32_t a) { psp_unimplemented(a, "call to unknown address"); }
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
@@ -127,6 +135,7 @@ int main(int argc, char **argv) {
     if (getenv("MHP_END")) g_end = atol(getenv("MHP_END"));
     if (getenv("MHP_EVERY")) g_every = atol(getenv("MHP_EVERY"));
     psp_set_vblank_hook(on_vblank);
+    if (getenv("MHP_AUDIO")) psp_set_audio_sink(audio_dump);
     fprintf(stderr, "module_start, end of image 0x%08X\n", end);
     psp_dispatch(0x088214C8);
     psp_threadman_run();

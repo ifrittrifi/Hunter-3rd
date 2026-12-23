@@ -1,4 +1,4 @@
-/* Firmware functions MHP3rd needs that psprecomp lacks. Fonts, video, ATRAC
+/* Firmware functions MHP3rd needs that psprecomp lacks. Fonts, video
  * and networking are stubs for now. */
 #include <psprecomp/hle.h>
 void psp_mhp_thread_register(void);
@@ -24,7 +24,6 @@ static void FreeBlock(void) {
 static void Ok(void)   { psp_ret(0); }
 static void Fail(void) { psp_ret(0x80020001u); }
 static void NoMpeg(void)  { psp_ret(0x80618001u); }
-static void NoAtrac(void) { psp_ret(0x80630003u); }
 static void FontNew(void)  { if (psp_arg(1)) psp_write32(psp_arg(1), 0); psp_ret(0x30000); }
 static void FontNum(void)  { if (psp_arg(1)) psp_write32(psp_arg(1), 0); psp_ret(1); }
 static void FontFind(void) { if (psp_arg(2)) psp_write32(psp_arg(2), 0); psp_ret(0); }
@@ -98,7 +97,10 @@ static void MpegNoData(void) { psp_thread_sleep_usec(3000); psp_ret(0x80618001u)
 static void MpegEsBuf(void)  { psp_ret(1); }
 static void MpegAtracSize(void) { psp_write32(psp_arg(1), 2112); psp_write32(psp_arg(2), 8192); psp_ret(0); }
 
+void psp_mhp_atrac_register(void);
+
 void psp_mhp_register(void) {
     psp_mhp_thread_register();
 #include "mhp_reg.inc"
+    psp_mhp_atrac_register();
 }

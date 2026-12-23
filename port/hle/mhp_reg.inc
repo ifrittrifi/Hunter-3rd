@@ -9,18 +9,6 @@
     psp_hle_register(0x3AD58B8C, "ThreadManForUser", "sceKernelSuspendDispatchThread", Ok);
     psp_hle_register(0x53B00E9A, "ThreadManForUser", "ThreadManForUser_53B00E9A", Ok);
     psp_hle_register(0xC68D9437, "ThreadManForUser", "ThreadManForUser_C68D9437", Ok);
-    psp_hle_register(0x2DD3E298, "sceAtrac3plus", "sceAtracGetBufferInfoForResetting", Ok);
-    psp_hle_register(0x5D268707, "sceAtrac3plus", "sceAtracGetStreamDataInfo", Ok);
-    psp_hle_register(0x61EB33F5, "sceAtrac3plus", "sceAtracReleaseAtracID", Ok);
-    psp_hle_register(0x644E5607, "sceAtrac3plus", "sceAtracResetPlayPosition", Ok);
-    psp_hle_register(0x6A8C3CD5, "sceAtrac3plus", "sceAtracDecodeData", Ok);
-    psp_hle_register(0x7A20E7AF, "sceAtrac3plus", "sceAtracSetDataAndGetID", NoAtrac);
-    psp_hle_register(0x868120B5, "sceAtrac3plus", "sceAtracSetLoopNum", Ok);
-    psp_hle_register(0x9AE849A7, "sceAtrac3plus", "sceAtracGetRemainFrame", Ok);
-    psp_hle_register(0xA2BBA8BE, "sceAtrac3plus", "sceAtracGetSoundSample", Ok);
-    psp_hle_register(0xA554A158, "sceAtrac3plus", "sceAtracGetBitrate", Ok);
-    psp_hle_register(0xE23E3A35, "sceAtrac3plus", "sceAtracGetNextDecodePosition", Ok);
-    psp_hle_register(0xFAA4F89B, "sceAtrac3plus", "sceAtracGetLoopStatus", Ok);
     psp_hle_register(0xB77905EA, "sceGe_user", "sceGe_user_B77905EA", Ok);
     psp_hle_register(0x0282A3BD, "sceHttp", "sceHttp_0282A3BD", Fail);
     psp_hle_register(0x0B12ABFB, "sceHttp", "sceHttp_0B12ABFB", Fail);

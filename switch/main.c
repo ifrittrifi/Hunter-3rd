@@ -1,7 +1,7 @@
 /* Hunter-3rd: Switch host. GE drawn by the GPU through Vulkan (Mesa, MesaBO2-Switch).
  * SD files in sdmc:/switch/Hunter-3rd/: EBOOT.elf (your decrypted EBOOT), game.iso.
  * Optional config.ini lines: resolusi=1..4 (default 2), gpu=0 (CPU renderer).
- * Log: debug.log. Quit: + and - together. No sound, no movie picture yet. */
+ * Log: debug.log. Quit: + and - together. No movie picture yet. */
 #include <switch.h>
 #include <psprecomp/cpu.h>
 #include <psprecomp/mem.h>
@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <psprecomp/render.h>
 #include "vk_present.h"
+#include "audio.h"
 
 #define DIR "sdmc:/switch/Hunter-3rd/"
 void psp_recomp_register(void);
@@ -141,6 +142,8 @@ int main(void) {
     }
     g_vk = 1;
     atexit(vkp_shutdown);
+    audio_start();
+    atexit(audio_stop);
     appletSetCpuBoostMode(ApmCpuBoostMode_FastLoad);
     psp_set_vblank_hook(on_vblank);
     fprintf(stderr, "module_start, image end 0x%08X\n", end);

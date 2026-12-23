@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           docker run --rm -v "$MESA_SDK:/mesa-sdk:ro" -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/out:/out" devkitpro/devkita64:latest sh -euc '
-            dkp-pacman -S --needed --noconfirm switch-cmake switch-zlib switch-libexpat switch-pkg-config >/dev/null
+            dkp-pacman -S --needed --noconfirm switch-cmake switch-zlib switch-libexpat switch-pkg-config switch-ffmpeg >/dev/null
             export DEVKITPRO=/opt/devkitpro
             cmake -S /src/switch -B /out/nx -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake -DMESABO2_ROOT=/src/mesabo2 -DMESA_SDK=/mesa-sdk
             cmake --build /out/nx -j"$(nproc)"
