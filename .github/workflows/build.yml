@@ -1,0 +1,32 @@
+name: build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nro:
+    name: Hunter-3rd.nro
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (devkitA64)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/out:/out" devkitpro/devkita64:latest sh -euc '
+            export DEVKITPRO=/opt/devkitpro
+            cmake -S /src/switch -B /out/nx -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake
+            cmake --build /out/nx -j"$(nproc)"
+            $DEVKITPRO/devkitA64/bin/aarch64-none-elf-nm -n /out/nx/Hunter-3rd.elf > /out/nx/simbol.txt || true'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hunter-3rd-nro
+          path: ${{ runner.temp }}/out/nx/Hunter-3rd.nro
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hunter-3rd-simbol
+          path: ${{ runner.temp }}/out/nx/simbol.txt
+          if-no-files-found: warn
+          retention-days: 30

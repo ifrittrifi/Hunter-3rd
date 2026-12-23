@@ -1,9 +1,9 @@
 # Hunter-3rd
 
 Port homebrew Monster Hunter Portable 3rd (PSP) ke Nintendo Switch dengan rekompilasi statis.
-**Belum bisa dimainkan dan belum ada `.nro`.** Status dan cara build: [CATATAN.md](CATATAN.md).
+**Belum bisa dimainkan.** Build `.nro` uji lewat Actions (belum pernah diuji). Status dan cara build: [CATATAN.md](CATATAN.md).
 
-Repo ini tidak berisi file game. Jangan commit ISO, EBOOT, overlay, atau kode hasil terjemahan.
+**Repo ini harus tetap privat:** `generated/` berisi terjemahan kode game. Jangan commit ISO atau EBOOT.
 
 ## Kredit dan lisensi
 [psprecomp](https://github.com/sp00nznet/psprecomp) oleh sp00nznet (MIT), versi dari

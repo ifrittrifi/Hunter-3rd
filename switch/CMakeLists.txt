@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.20)
+project(hunter3rd C CXX)
+get_filename_component(ROOT ${CMAKE_CURRENT_LIST_DIR}/.. ABSOLUTE)
+set(P ${ROOT}/third_party/psprecomp)
+file(GLOB GENERATED ${ROOT}/generated/*.c)
+if(NOT GENERATED)
+  message(FATAL_ERROR "generated/ is empty: run sh port/build.sh on a PC and commit it (private repo only)")
+endif()
+set(RUNTIME
+    ${P}/src/cpu.c ${P}/src/mem.c ${P}/src/dispatch.c ${P}/src/ovl.c ${P}/src/interp.c ${P}/src/ctors.c
+    ${P}/src/render.c ${P}/src/ge_xform.c ${P}/src/vfpu.c
+    ${P}/src/hle/hle.c ${P}/src/hle/sysmem.c ${P}/src/hle/threadman.c ${P}/src/hle/display.c
+    ${P}/src/hle/ge.c ${P}/src/hle/sascore.c ${P}/src/hle/iofilemgr.c ${P}/src/hle/misc.c)
+add_executable(Hunter-3rd main.c ${ROOT}/port/hle/mhp_hle.c ${RUNTIME} ${GENERATED})
+target_include_directories(Hunter-3rd PRIVATE ${P}/include ${ROOT}/generated ${ROOT}/port/hle)
+target_compile_definitions(Hunter-3rd PRIVATE __SWITCH__ _GNU_SOURCE PSP_MEM_FAST)
+target_compile_options(Hunter-3rd PRIVATE -O1 -g0 -w -ffp-contract=off -fno-strict-aliasing -fwrapv
+    -foptimize-sibling-calls -fno-var-tracking "SHELL:-include ${CMAKE_CURRENT_LIST_DIR}/nx_compat.h")
+set_source_files_properties(${P}/src/render.c ${P}/src/ge_xform.c PROPERTIES COMPILE_OPTIONS -O3)
+target_link_libraries(Hunter-3rd PRIVATE m)
+nx_generate_nacp(hunter3rd.nacp NAME "Hunter-3rd" AUTHOR "homebrew" VERSION "0.1")
+nx_create_nro(Hunter-3rd NACP hunter3rd.nacp)

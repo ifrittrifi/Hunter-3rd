@@ -1,8 +1,9 @@
 # Port MHP3rd (ULJM05800, English v6.3.0) - catatan per 2026-12-24
 
-Repo harus PRIVATE. Jangan commit ISO, EBOOT, generated/, atau overlay.
+Repo harus PRIVATE: generated/ berisi terjemahan kode game (dipakai GitHub Actions).
+Jangan commit ISO atau EBOOT.
 
-## Teruji (PC saja, belum pernah di Switch, belum ada .nro)
+## Teruji (PC saja; build Switch dan konsol belum diuji)
 Logo, judul, Game Menu, pembuatan karakter (nama, model 3D), dialog konfirmasi.
 
 ## Berhenti di
@@ -35,3 +36,12 @@ Perlu Linux, gcc, cmake, python3 (Pillow untuk port/drive.py).
 
 Overlay ditangkap ke `work/ovl/` saat game berjalan; jalankan ulang
 `python3 -I port/overlays.py && sh port/build_host.sh` sesudah ada overlay baru.
+
+## Switch
+Actions > build > Run workflow, unduh artifact Hunter-3rd-nro. Di SD card, folder
+`/switch/Hunter-3rd/`: `Hunter-3rd.nro`, `EBOOT.elf` (dump PPSSPP, ganti nama), `game.iso`.
+Buka hbmenu lewat sebuah game (tahan R). Log: `debug.log`. Keluar: + dan -.
+Tombol: A=lingkaran, B=silang, X=segitiga, Y=kotak, stik kanan=D-pad (kamera).
+Tanpa suara; video tanpa gambar. Perender CPU, kemungkinan lambat.
+
+Sesudah mengubah kode terjemahan di PC: `sh port/build.sh`, lalu salin `work/generated/*.[ch]` ke `generated/`.
