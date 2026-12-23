@@ -1,0 +1,10 @@
+/work/
+/run/
+/dump/
+/iso/
+/port/out/
+*.iso
+*.elf
+*.bin
+*.ovl
+__pycache__/
