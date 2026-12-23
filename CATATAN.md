@@ -42,6 +42,7 @@ Actions > build > Run workflow, unduh artifact Hunter-3rd-nro. Di SD card, folde
 `/switch/Hunter-3rd/`: `Hunter-3rd.nro`, `EBOOT.elf` (dump PPSSPP, ganti nama), `game.iso`.
 Buka hbmenu lewat sebuah game (tahan R). Log: `debug.log`. Keluar: + dan -.
 Tombol: A=lingkaran, B=silang, X=segitiga, Y=kotak, stik kanan=D-pad (kamera).
-Tanpa suara; video tanpa gambar. Perender CPU, kemungkinan lambat.
+Tanpa suara; video tanpa gambar. Perender GPU lewat Vulkan (MesaBO2-Switch), belum diuji.
+config.ini (opsional): `resolusi=1..4` (bawaan 2), `gpu=0` untuk perender CPU.
 
 Sesudah mengubah kode terjemahan di PC: `sh port/build.sh`, lalu salin `work/generated/*.[ch]` ke `generated/`.

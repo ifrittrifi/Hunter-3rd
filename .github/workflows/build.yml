@@ -10,12 +10,24 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ifrittrifi/MesaBO2-Switch
+          ref: ec3db004e54066cacac044e3f051ec8e1e208472
+          path: mesabo2
+      - name: Vulkan SDK (SHA-256 checked)
+        run: |
+          set -eu
+          out=$(sh mesabo2/tools/fetch-sdk.sh "$RUNNER_TEMP/sdk")
+          echo "$out"
+          echo "$out" | tail -n1 >> "$GITHUB_ENV"
       - name: Build (devkitA64)
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          docker run --rm -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/out:/out" devkitpro/devkita64:latest sh -euc '
+          docker run --rm -v "$MESA_SDK:/mesa-sdk:ro" -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/out:/out" devkitpro/devkita64:latest sh -euc '
+            dkp-pacman -S --needed --noconfirm switch-cmake switch-zlib switch-libexpat switch-pkg-config >/dev/null
             export DEVKITPRO=/opt/devkitpro
-            cmake -S /src/switch -B /out/nx -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake
+            cmake -S /src/switch -B /out/nx -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake -DMESABO2_ROOT=/src/mesabo2 -DMESA_SDK=/mesa-sdk
             cmake --build /out/nx -j"$(nproc)"
             $DEVKITPRO/devkitA64/bin/aarch64-none-elf-nm -n /out/nx/Hunter-3rd.elf > /out/nx/simbol.txt || true'
       - uses: actions/upload-artifact@v4

@@ -841,6 +841,13 @@ static void upload_texture(gpu_tex *gt, const psp_texture_info *ti, int s) {
 static void vk_draw(const psp_draw_state *st, int prim, const psp_vertex *v, int count) {
     if (!g.ready || count <= 0) return;
     const uint32_t *r = st->reg;
+    /* MHP workaround (same as render.c): null UI texture pointer -> dark quad */
+    static psp_vertex dark[256];
+    if ((r[0x1E] & 1) && !(r[0xD3] & 1) && count <= 256 &&
+        ((r[0xA0] & 0xFFFFF0) | ((r[0xA8] & 0x0F0000) << 8)) < 0x10000) {
+        for (int i = 0; i < count; i++) { dark[i] = v[i]; dark[i].rgba = 0xB0101820u; }
+        v = dark;
+    }
     const int fbfmt = r[0xD2] & 3, fbw = r[0x9D] & 0x7FC;
     if (!fbw) return;
     int x0 = r[0xD4] & 1023, y0 = (r[0xD4] >> 10) & 1023;

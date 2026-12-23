@@ -1,5 +1,6 @@
-/* Hunter-3rd: Switch host. Software renderer shown through a libnx framebuffer.
+/* Hunter-3rd: Switch host. GE drawn by the GPU through Vulkan (Mesa, MesaBO2-Switch).
  * SD files in sdmc:/switch/Hunter-3rd/: EBOOT.elf (your decrypted EBOOT), game.iso.
+ * Optional config.ini lines: resolusi=1..4 (default 2), gpu=0 (CPU renderer).
  * Log: debug.log. Quit: + and - together. No sound, no movie picture yet. */
 #include <switch.h>
 #include <psprecomp/cpu.h>
@@ -11,6 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <psprecomp/render.h>
+#include "vk_present.h"
 
 #define DIR "sdmc:/switch/Hunter-3rd/"
 void psp_recomp_register(void);
@@ -18,12 +21,11 @@ void psp_mhp_register(void);
 void psp_threadman_run(void);
 void psp_set_vblank_hook(void (*fn)(void));
 
-static Framebuffer g_fb;
-static int g_fb_on;
+static int g_vk;
 static PadState g_pad;
 static unsigned g_vbl;
 
-/* Show a text message and wait for +. Only before the framebuffer exists. */
+/* Show a text message and wait for +. Only before Vulkan owns the screen. */
 static void fail_screen(const char *msg) {
     consoleInit(NULL);
     printf("Hunter-3rd\n\n%s\n\nPress + to exit.\n", msg);
@@ -37,39 +39,18 @@ static void fail_screen(const char *msg) {
 
 static void quit(void) {
     fflush(stderr);
-    if (g_fb_on) framebufferClose(&g_fb);
-    exit(0);
+    exit(0);                                  /* vkp_shutdown runs via atexit */
 }
 
-static void present(void) {
-    u32 stride_bytes;
-    u8 *out = (u8 *)framebufferBegin(&g_fb, &stride_bytes);
-    const uint32_t addr = psp_display_framebuffer(), stride = psp_display_stride();
-    const int fmt = psp_display_format();
-    static uint32_t line[480];
-    int last = -1;
-    for (int y = 0; y < 720; y++) {
-        const int sy = y * 272 / 720;
-        if (sy != last) {
-            last = sy;
-            for (int x = 0; x < 480; x++) {
-                uint32_t c = 0;
-                if (addr && fmt == 3) c = psp_read32(addr + (sy * stride + x) * 4);
-                else if (addr) {
-                    const uint32_t p = psp_read16(addr + (sy * stride + x) * 2);
-                    uint32_t r, g, b;
-                    if (fmt == 0)      { r = (p & 31) << 3; g = (p >> 5 & 63) << 2; b = (p >> 11) << 3; }
-                    else if (fmt == 1) { r = (p & 31) << 3; g = (p >> 5 & 31) << 3; b = (p >> 10 & 31) << 3; }
-                    else               { r = (p & 15) * 17; g = (p >> 4 & 15) * 17; b = (p >> 8 & 15) * 17; }
-                    c = r | g << 8 | b << 16;
-                }
-                line[x] = c | 0xFF000000u;
-            }
-        }
-        uint32_t *dst = (uint32_t *)(out + y * stride_bytes);
-        for (int x = 0; x < 1280; x++) dst[x] = line[x * 3 / 8];
-    }
-    framebufferEnd(&g_fb);
+static int config(const char *key, int def) {
+    FILE *f = fopen(DIR "config.ini", "r");
+    if (!f) return def;
+    char line[128];
+    const size_t n = strlen(key);
+    while (fgets(line, sizeof line, f))
+        if (!strncmp(line, key, n) && line[n] == '=') def = atoi(line + n + 1);
+    fclose(f);
+    return def;
 }
 
 static void on_vblank(void) {
@@ -92,7 +73,7 @@ static void on_vblank(void) {
     const HidAnalogStickState s = padGetStickPos(&g_pad, 0);
     int ax = 128 + s.x * 127 / 32767, ay = 128 - s.y * 127 / 32767;
     psp_ctrl_set(mask, (uint8_t)(ax < 0 ? 0 : ax > 255 ? 255 : ax), (uint8_t)(ay < 0 ? 0 : ay > 255 ? 255 : ay));
-    if (++g_vbl % 2 == 0) present();
+    if (++g_vbl % 2 == 0) vkp_present(0);
     if (g_vbl % 120 == 0) fflush(stderr);
 }
 
@@ -151,9 +132,15 @@ int main(void) {
     psp_cpu.r[29] = 0x09FFF000;
     psp_cpu.r[31] = 0;
 
-    framebufferCreate(&g_fb, nwindowGetDefault(), 1280, 720, PIXEL_FORMAT_RGBA_8888, 2);
-    framebufferMakeLinear(&g_fb);
-    g_fb_on = 1;
+    int scale = config("resolusi", 2);
+    psp_render_set_scale(scale < 1 ? 1 : scale > 4 ? 4 : scale);
+    if (vkp_init(config("gpu", 1), 0) != 0) {
+        vkp_shutdown();
+        fail_screen("Vulkan init failed. See debug.log.");
+        return 0;
+    }
+    g_vk = 1;
+    atexit(vkp_shutdown);
     appletSetCpuBoostMode(ApmCpuBoostMode_FastLoad);
     psp_set_vblank_hook(on_vblank);
     fprintf(stderr, "module_start, image end 0x%08X\n", end);
@@ -162,6 +149,13 @@ int main(void) {
     psp_threadman_run();
     fprintf(stderr, "game stopped\n");
     psp_hle_dump_recent(stderr);
+    fflush(stderr);
+    while (g_vk && appletMainLoop()) {        /* dark red screen until + */
+        padUpdate(&g_pad);
+        if (padGetButtons(&g_pad) & HidNpadButton_Plus) break;
+        vkp_present(1);
+        svcSleepThread(16000000ull);
+    }
     quit();
     return 0;
 }
