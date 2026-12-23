@@ -47,3 +47,12 @@ memasang voice (__sceSasSetVoice tidak dipanggil), penyebabnya belum ditemukan. 
 config.ini (opsional): `resolusi=1..4` (bawaan 2), `gpu=0` untuk perender CPU.
 
 Sesudah mengubah kode terjemahan di PC: `sh port/build.sh`, lalu salin `work/generated/*.[ch]` ke `generated/`.
+
+## Status sampai pembuatan karakter
+- Jendela dialog: gambarnya ada di paket tampilan bersama (DATA.BIN 0xf94) yang dienkripsi
+  dengan proteksi PSP (scePauth). Dekripsi itu tidak dibuat; dipakai kotak gelap pengganti.
+- Efek suara: belum berbunyi, sebab belum diketahui.
+- Video pembuka: belum ada (sceMpeg tiruan, film langsung selesai).
+- Keyboard nama: memakai swkbd di Switch (belum diuji).
+- Cacat tampilan: garis kecil berlebih setelah huruf tertentu (mis. N, r); baris merah
+  "Minimum of 6..." samar di atas kotak pengganti.

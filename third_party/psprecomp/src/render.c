@@ -1146,7 +1146,7 @@ static void sw_draw(const psp_draw_state *st, int prim, const psp_vertex *v, int
     static psp_vertex dark[256];
     if ((st->reg[0x1E] & 1) && !(st->reg[0xD3] & 1) && count <= 256 &&
         ((st->reg[0xA0] & 0xFFFFF0) | ((st->reg[0xA8] & 0x0F0000) << 8)) < 0x10000) {
-        for (int i = 0; i < count; i++) { dark[i] = v[i]; dark[i].rgba = 0xB0101820u; }
+        for (int i = 0; i < count; i++) { dark[i] = v[i]; dark[i].rgba = 0xE0485E74u; }
         v = dark;
     }
     if (s.scale == 1) { rasterize(&s, prim, v, count); return; }

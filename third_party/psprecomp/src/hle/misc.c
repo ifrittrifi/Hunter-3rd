@@ -589,12 +589,38 @@ static void hle_MsgDialogShutdownStart(void) {
  * +0x2C result (2 = changed). */
 static int g_osk_status;
 
+/* Host keyboard: fill `text` (ASCII, holds the initial value) with at most
+ * `max` characters. Returns 0 if the player cancelled. */
+static int (*g_osk_hook)(char *text, int max);
+void psp_set_osk_hook(int (*fn)(char *text, int max)) { g_osk_hook = fn; }
+
 static void hle_OskInitStart(void) {
     const uint32_t p = psp_arg(0), d = p ? psp_read32(p + 0x34) : 0;
     if (d) {
         const char *text = getenv("PES6_OSK_TEXT");
         if (!text || !*text) text = "PLAYER";
         const uint32_t out = psp_read32(d + 0x28), cap = psp_read32(d + 0x24);
+        static char typed[64];
+        if (g_osk_hook && out && cap) {
+            const uint32_t in = psp_read32(d + 0x20), limit = psp_read32(d + 0x30);
+            uint32_t max = cap - 1, n = 0;
+            if (limit && limit < max) max = limit;
+            if (max > sizeof typed - 1) max = sizeof typed - 1;
+            for (; in && n < max; n++) {
+                const uint16_t c = psp_read16(in + n * 2);
+                if (!c) break;
+                typed[n] = c < 0x80 ? (char)c : '?';
+            }
+            typed[n] = 0;
+            if (!g_osk_hook(typed, (int)max)) {          /* cancelled */
+                psp_write32(d + 0x2C, 1);
+                psp_write32(p + 0x1C, 1);
+                g_osk_status = SD_INIT;
+                psp_ret(SCE_KERNEL_ERROR_OK);
+                return;
+            }
+            text = typed;
+        }
         uint32_t i = 0;
         for (; out && text[i] && i + 1 < cap; i++) psp_write16(out + i * 2, (uint8_t)text[i]);
         if (out && cap) psp_write16(out + i * 2, 0);

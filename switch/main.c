@@ -54,6 +54,26 @@ static int config(const char *key, int def) {
     return def;
 }
 
+void psp_set_osk_hook(int (*fn)(char *text, int max));
+
+/* The PSP on-screen keyboard is the Switch system keyboard here. */
+static int keyboard(char *text, int max) {
+    SwkbdConfig kbd;
+    char out[64] = "";
+    if (R_FAILED(swkbdCreate(&kbd, 0))) return 0;
+    swkbdConfigMakePresetDefault(&kbd);
+    swkbdConfigSetStringLenMax(&kbd, max);
+    swkbdConfigSetInitialText(&kbd, text);
+    const Result rc = swkbdShow(&kbd, out, sizeof out);
+    swkbdClose(&kbd);
+    if (R_FAILED(rc) || !out[0]) return 0;
+    int n = 0;                                    /* the game font is ASCII only */
+    for (const char *s = out; *s && n < max; s++)
+        if ((unsigned char)*s >= 32 && (unsigned char)*s < 127) text[n++] = *s;
+    text[n] = 0;
+    return n > 0;
+}
+
 static void on_vblank(void) {
     if (!appletMainLoop()) quit();
     padUpdate(&g_pad);
@@ -142,6 +162,7 @@ int main(void) {
     }
     g_vk = 1;
     atexit(vkp_shutdown);
+    psp_set_osk_hook(keyboard);
     audio_start();
     atexit(audio_stop);
     appletSetCpuBoostMode(ApmCpuBoostMode_FastLoad);

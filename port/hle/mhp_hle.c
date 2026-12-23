@@ -1,6 +1,8 @@
 /* Firmware functions MHP3rd needs that psprecomp lacks. Fonts, video
  * and networking are stubs for now. */
+#include <string.h>
 #include <psprecomp/hle.h>
+#include <psprecomp/mem.h>
 void psp_mhp_thread_register(void);
 
 static uint32_t blk[64];
